@@ -1,29 +1,45 @@
 {
-  "name": "liquid-glass-skin",
+  "name": "dsh-liquid-glass-skin",
   "version": "1.0.0",
-  "description": "Liquid Glass skin for DeepSeek Harness — translucent surfaces layered over the active theme without replacing its palette. Designed to coexist with dsh-claude-style.",
+  "description": "Liquid Glass skin for DeepSeek Harness — translucent surfaces that keep the active theme's palette and only lower background opacity. Layers over dsh-claude-style instead of replacing it.",
   "type": "module",
   "main": "lib/index.js",
   "license": "MIT",
-  "private": true,
+  "author": "Mr-Y-LYB",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mr-Y-LYB/liquid-glass-skin.git"
+  },
+  "homepage": "https://github.com/Mr-Y-LYB/liquid-glass-skin#readme",
+  "bugs": {
+    "url": "https://github.com/Mr-Y-LYB/liquid-glass-skin/issues"
+  },
   "keywords": [
     "dsh",
     "deepseek-harness",
     "dsh-plugin",
+    "dsh-theme",
+    "dsh-skin",
     "cordis",
     "theme",
     "skin",
     "liquid-glass",
-    "claude-style"
+    "glassmorphism",
+    "claude-style",
+    "claude-code"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.2-rc.5"
+      "dsh": ">=0.2.2-rc.3"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -33,10 +49,22 @@
       "platform": "web"
     }
   },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "files": [
     "lib",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
-  ]
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
 }

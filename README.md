@@ -3,6 +3,27 @@
 > 给 DeepSeek Harness（DSH）Web/Desktop 界面的液态玻璃皮肤。
 > 保留当前主题的配色与色相，只降低背景不透明度 —— 与 `dsh-claude-style` **叠加**工作，不替换它。
 
+```bash
+dsh plugin --profile desktop add dsh-liquid-glass-skin
+```
+
+---
+
+## 来源与致谢
+
+本插件是**独立实现**，并非从零发明。以下项目/信息构成了设计与实现的直接依据：
+
+| 来源 | 作用 |
+|---|---|
+| [`dsh-glass-skin`](https://github.com/InkStain258/dsh-glass-skin)（MIT, © InkStain258 contributors） | **出发点**。本项目的起因是它：其 `CLIENT` 侧用 `ctx.theme.overrideTokens()` 做半透明表面，思路正确但我实测发现它无法与 Claude 皮肤共存（原因见下）。本插件沿用它的「叠加而非替换」理念，重写了覆盖层。`GLASS_TOKENS` 的取值思路、`z-index:-1` 空固定层放模糊的做法，均来自该项目的设计与文档。 |
+| [`dsh-claude-style`](https://github.com/Nwflower/dsh-claude-style)（MIT, © Nwflower） | **被兼容的对象**。本插件通过阅读其 `lib/client.js` 得知它使用私有变量 `--dsh-claude-canvas` / `--dsh-claude-card` / `--dsh-claude-sidebar-canvas` 等上色，而非主题令牌。这些变量名与语义是从该包的实际产物中读取的，未复制其代码。 |
+| [`@deepseek-ai/dsh-client-ui-theme`](https://www.npmjs.com/package/@deepseek-ai/dsh-client-ui-theme) | **机制依据**。`ThemePresenter.apply()` 把主题令牌写成 `body` 内联自定义属性，这是「内联样式优先于样式表」这一结论的来源。 |
+| [`@deepseek-ai/dsh-client-ui-settings`](https://www.npmjs.com/package/@deepseek-ai/dsh-client-ui-settings) | **设置页契约**。`settings.section` 槽位的 `SettingsSectionOwnerProps`、注册选项 `id`/`order`/`label` 的语义，以及「owner 不传 props」这一关键约束，均来自该包的 `slots.ts`。 |
+| `@deepseek-ai/dsh-client-ui-settings-models` | **排版参照**。`ModelsSection.module.css` 的 16/24 标题、14/22 说明、13/20 行标题、12/18 描述与 `--dsw-alias-settings-card-*` 卡片，是本插件设置页对齐原生观感的依据。 |
+| [`dshmarket`](https://github.com/dsh-market/dsh-market) / [`awesome-dsh-plugin`](https://awesome-dsh-plugin.com) | **分发渠道**。插件市场的收录来源是 `https://awesome-dsh-plugin.com/plugins.json`；本插件发布到 npm 后即遵循该生态的安装与更新方式。 |
+
+本插件自身代码为 MIT，© 2026 Mr-Y-LYB。上游项目的版权与其各自 LICENSE 一致。
+
 ---
 
 ## 它和别家液态玻璃插件的区别
@@ -20,8 +41,7 @@ DSH 的主题服务把令牌写成 `body` 的**内联**自定义属性：
 body.style.setProperty(name, value)
 ```
 
-内联样式优先级高于任何样式表规则。所以上游 `dsh-glass-skin` 用
-`theme.overrideTokens()` 写进去的值，会盖掉主题自己的一切。
+内联样式优先级高于任何样式表规则。所以用 `theme.overrideTokens()` 写进去的值，会盖掉主题自己的一切。
 
 更关键的问题是：`dsh-claude-style` **根本不用主题令牌**。它自带一套私有变量
 （`--dsh-claude-canvas`、`--dsh-claude-card`、`--dsh-claude-sidebar-canvas`、
@@ -59,24 +79,32 @@ html[data-dsh-glass] body[data-dsh-claude-style]:not([data-ds-dark-theme]) {
 | 壁纸 | 内置 4 套渐变、拖入图片导入（存本机 IndexedDB，不上传）、壁纸不透明度 |
 | 行为 | 总开关、遵循系统「减少透明度」 |
 
-设置页位于 **左下角头像 → 设置 → 左侧栏「液态玻璃」**，排版对齐 DSH 原生设置页
-（16/24 标题、14/22 说明、13/20 行标题、12/18 描述，`--dsw-alias-settings-card-*` 卡片）。
+设置页位于 **左下角头像 → 设置 → 左侧栏「液态玻璃」**，排版对齐 DSH 原生设置页。
 
 ---
 
 ## 安装
 
+从插件市场（dshmarket）搜索 `dsh-liquid-glass-skin` 一键安装，或：
+
 ```bash
-# 从本地目录安装到 desktop profile
-dsh plugin --profile desktop add "file:C:/path/to/liquid-glass-skin"
+dsh plugin --profile desktop add dsh-liquid-glass-skin
 ```
 
-然后重启 DeepSeek Harness（不是刷新页面 —— 客户端包在启动时加载）。
+安装后需**完全退出并重开** DeepSeek Harness（客户端包在启动时加载，刷新页面不够）。
+
+## 更新
+
+```bash
+dsh plugin --profile desktop update dsh-liquid-glass-skin
+```
+
+或在插件页面对它点「更新」。
 
 ## 卸载
 
 ```bash
-dsh plugin --profile desktop remove liquid-glass-skin
+dsh plugin --profile desktop remove dsh-liquid-glass-skin
 ```
 
 只写 `localStorage` 与 IndexedDB，不碰任何系统文件。
@@ -101,6 +129,13 @@ dsh plugin --profile desktop remove liquid-glass-skin
 - 导入的壁纸存在 `IndexedDB`，同样按浏览器与站点源保存。
 - 边缘折射依靠结构化选择器（`[class*="composer"]` 等）给输入框、气泡、弹窗打标记；
   DSH 若改掉这些类名，折射会失效，但玻璃本身不受影响。
+
+## 开发自测
+
+```bash
+node scripts/smoke.mjs              # 模块形状与 apply 装配
+node scripts/probe-claude-branch.mjs # Claude 皮肤共存分支
+```
 
 ## 许可
 
