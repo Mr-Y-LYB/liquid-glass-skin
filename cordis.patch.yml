@@ -1,0 +1,4 @@
+# Liquid Glass skin bundle patch: inserts its client row into the web roster.
+- insert:
+    - id: ui-skin-liquid-glass
+      name: 'liquid-glass-skin'
