@@ -1,54 +1,57 @@
 {
-  "name": "liquid-glass-local",
-  "version": 1,
-  "updated": "2026-12-02",
-  "categories": {
-    "theme": {
-      "label": "主题与外观",
-      "plugins": [
-        {
-          "name": "dsh-liquid-glass-skin",
-          "owner": "Mr-Y-LYB",
-          "url": "https://github.com/Mr-Y-LYB/liquid-glass-skin",
-          "page": "https://github.com/Mr-Y-LYB/liquid-glass-skin",
-          "category": "theme",
-          "description": {
-            "en": "Liquid Glass skin: translucent surfaces that keep the active theme's palette and only lower background opacity, layering over dsh-claude-style instead of replacing it.",
-            "zh": "液态玻璃皮肤：半透明表面保留当前主题的配色，只降低背景不透明度，与 dsh-claude-style 叠加工作而非替换它。"
-          },
-          "npm": null,
-          "tarball": "https://github.com/Mr-Y-LYB/liquid-glass-skin/releases/download/v1.0.0/dsh-liquid-glass-skin-1.0.0.tgz",
-          "version": "1.0.0",
-          "stars": 0,
-          "downloads": null,
-          "capabilities": [],
-          "install": "dsh plugin --profile desktop add -w \"https://github.com/Mr-Y-LYB/liquid-glass-skin/releases/download/v1.0.0/dsh-liquid-glass-skin-1.0.0.tgz\"",
-          "added": "2026-12-02",
-          "screenshots": []
+  "format": 1,
+  "title": {
+    "en": "Mr-Y-LYB's plugins",
+    "zh": "Mr-Y-LYB 的插件"
+  },
+  "description": {
+    "en": "Self-hosted index for plugins published by Mr-Y-LYB.",
+    "zh": "Mr-Y-LYB 自托管插件索引。"
+  },
+  "metadata": {
+    "categories": {
+      "theme": {
+        "title": {
+          "en": "Themes & Appearance",
+          "zh": "主题与外观"
         }
-      ]
+      }
     }
   },
   "plugins": [
     {
       "name": "dsh-liquid-glass-skin",
-      "owner": "Mr-Y-LYB",
-      "url": "https://github.com/Mr-Y-LYB/liquid-glass-skin",
-      "page": "https://github.com/Mr-Y-LYB/liquid-glass-skin",
-      "category": "theme",
+      "title": {
+        "en": "Liquid Glass Skin",
+        "zh": "液态玻璃"
+      },
       "description": {
         "en": "Liquid Glass skin: translucent surfaces that keep the active theme's palette and only lower background opacity, layering over dsh-claude-style instead of replacing it.",
         "zh": "液态玻璃皮肤：半透明表面保留当前主题的配色，只降低背景不透明度，与 dsh-claude-style 叠加工作而非替换它。"
       },
-      "npm": null,
-      "tarball": "https://github.com/Mr-Y-LYB/liquid-glass-skin/releases/download/v1.0.0/dsh-liquid-glass-skin-1.0.0.tgz",
-      "version": "1.0.0",
-      "stars": 0,
-      "downloads": null,
-      "capabilities": [],
-      "install": "dsh plugin --profile desktop add -w \"https://github.com/Mr-Y-LYB/liquid-glass-skin/releases/download/v1.0.0/dsh-liquid-glass-skin-1.0.0.tgz\"",
-      "added": "2026-12-02",
-      "screenshots": []
+      "author": "Mr-Y-LYB",
+      "homepage": "https://github.com/Mr-Y-LYB/liquid-glass-skin",
+      "repository": {
+        "url": "https://github.com/Mr-Y-LYB/liquid-glass-skin"
+      },
+      "metadata": {
+        "category": "theme",
+        "keywords": ["liquid-glass", "glassmorphism", "theme", "skin", "claude-style"]
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796251740,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Mr-Y-LYB/liquid-glass-skin",
+            "commit": "808cd75949d301e5522ddaf1011fc2973bcc7022"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.3"
+          }
+        }
+      ]
     }
   ]
 }
