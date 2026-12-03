@@ -25,10 +25,18 @@ const check = (label, pass, detail) => results.push({ label, pass, detail })
 /** Build one detached-but-realistic element stub. */
 function makeEl(tag) {
   const attrs = new Map()
+  const props = new Map()
   return {
     tagName: String(tag || 'div').toUpperCase(),
     dataset: {},
-    style: { setProperty() {}, removeProperty() {}, getPropertyValue: () => '' },
+    // Inline custom properties are how claude-style's colour-mix reads the
+    // opacity, so the stub has to record them rather than discard the writes.
+    style: {
+      setProperty: (k, v) => props.set(String(k), String(v)),
+      removeProperty: (k) => props.delete(String(k)),
+      getPropertyValue: (k) => (props.has(String(k)) ? props.get(String(k)) : ''),
+    },
+    props,
     children: [],
     textContent: '',
     className: '',
@@ -214,6 +222,7 @@ function run({ settings = null, claude = false, dark = false } = {}) {
     css: sheet ? sheet.textContent : '',
     body,
     opacity: body.getAttribute('data-dsh-claude-background-opacity'),
+    opacityProperty: body.style.getPropertyValue('--dsh-claude-background-opacity'),
   }
 }
 
@@ -223,6 +232,18 @@ const claudeCss = claude.css
 
 check('sets claude-style\u2019s own opacity attribute', claude.opacity !== null, String(claude.opacity))
 check('the attribute is a 0-100 value', claude.opacity !== null && Number(claude.opacity) >= 0 && Number(claude.opacity) <= 100, claude.opacity)
+
+// The attribute only opens the gate; its colour-mix reads the matching CUSTOM
+// PROPERTY, which claude-style projects in its own single pass and never
+// watches. Writing the attribute alone leaves `calc(undefined * 100%)` in the
+// declaration, which invalidates it -- the reason nothing painted.
+check('also writes the matching custom property', claude.opacityProperty !== '', JSON.stringify(claude.opacityProperty))
+check('the property is a 0-1 ratio', Number(claude.opacityProperty) > 0 && Number(claude.opacityProperty) <= 1, claude.opacityProperty)
+check(
+  'attribute and property agree',
+  Math.abs(Number(claude.opacity) - Number(claude.opacityProperty) * 100) <= 1,
+  `${claude.opacity} vs ${claude.opacityProperty}`,
+)
 
 // The whole point of the cooperative route: claude-style keeps every surface.
 check('does not re-declare --dsh-claude-canvas', !claudeCss.includes('--dsh-claude-canvas'))
