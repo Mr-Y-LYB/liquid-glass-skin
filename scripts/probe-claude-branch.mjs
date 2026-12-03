@@ -233,24 +233,36 @@ const claudeCss = claude.css
 check('sets claude-style\u2019s own opacity attribute', claude.opacity !== null, String(claude.opacity))
 check('the attribute is a 0-100 value', claude.opacity !== null && Number(claude.opacity) >= 0 && Number(claude.opacity) <= 100, claude.opacity)
 
-// The attribute only opens the gate; its colour-mix reads the matching CUSTOM
-// PROPERTY, which claude-style projects in its own single pass and never
-// watches. Writing the attribute alone leaves `calc(undefined * 100%)` in the
-// declaration, which invalidates it -- the reason nothing painted.
-check('also writes the matching custom property', claude.opacityProperty !== '', JSON.stringify(claude.opacityProperty))
-check('the property is a 0-1 ratio', Number(claude.opacityProperty) > 0 && Number(claude.opacityProperty) <= 1, claude.opacityProperty)
+// The attribute opens claude-style's gate; the percentage comes from the custom
+// property of the same name. Declaring it in OUR sheet rather than through
+// `body.style` avoids the last-writer-wins race with the projector claude-style
+// runs on every theme change.
+check('declares the matching property in its own sheet', /--dsh-claude-background-opacity:\s*[\d.]+\s*!important/.test(claudeCss))
+const declaredRatio = (() => {
+  const m = /--dsh-claude-background-opacity:\s*([\d.]+)\s*!important/.exec(claudeCss)
+  return m ? Number(m[1]) : null
+})()
+check('the property is a 0-1 ratio', declaredRatio !== null && declaredRatio > 0 && declaredRatio <= 1, String(declaredRatio))
 check(
   'attribute and property agree',
-  Math.abs(Number(claude.opacity) - Number(claude.opacityProperty) * 100) <= 1,
-  `${claude.opacity} vs ${claude.opacityProperty}`,
+  declaredRatio !== null && Math.abs(Number(claude.opacity) - declaredRatio * 100) <= 1,
+  `${claude.opacity} vs ${declaredRatio}`,
 )
 
 // The whole point of the cooperative route: claude-style keeps every surface.
 check('does not re-declare --dsh-claude-canvas', !claudeCss.includes('--dsh-claude-canvas'))
 check('does not re-declare --dsh-claude-sidebar-canvas', !claudeCss.includes('--dsh-claude-sidebar-canvas'))
 check('does not re-declare --dsh-claude-card', !claudeCss.includes('--dsh-claude-card'))
-check('does not touch --dsw-alias-* on the claude branch', !claudeCss.includes('--dsw-alias-bg-base'))
-check('emits no surface background at all', !/background-color:\s*color-mix/.test(claudeCss))
+// claude-style's palette is never overwritten: its variables stay untouched and
+// every colour we mix is read FROM one of its own tokens.
+check('does not re-declare any --dsh-claude-* variable', !/--dsh-claude-(canvas|sidebar-canvas|card|table-head|inline-code-bg):/.test(claudeCss))
+
+// It does claim the two window surfaces, because claude-style's own opacity
+// branch needs every one of its conditions present and silently falls back to
+// the opaque branch otherwise. The mix source is still its token.
+check('paints the window from its own token', /background-color:\s*color-mix\(in srgb,\s*var\(--dsw-alias-bg-base\)/.test(claudeCss))
+check('reaches #root as well as body', /#root\s*\{[^}]*color-mix/.test(claudeCss))
+check('never hard-codes a colour for the window', !/background-color:\s*#[0-9a-f]{3,8}\s*!important/i.test(claudeCss))
 
 // What the skin DOES contribute: the backdrop and the blur layer behind it.
 check('provides the wallpaper layer', claudeCss.includes('#lg-wallpaper'))
