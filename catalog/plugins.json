@@ -45,7 +45,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/Mr-Y-LYB/liquid-glass-skin",
-            "commit": "2a09a1220aa133562490f3e4ad4380b34e2d2b0a"
+            "commit": "d71dd94b4818e69d5f7b587ef627ad08c5028a80"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.3"
